@@ -1,0 +1,37 @@
+/[bounded-context]                # Ej: promotion, campaign, payment
+ ├── domain/                      # Núcleo del negocio (puro, sin frameworks)
+ │   ├── model/                   # Entidad, Aggregate y Value Object
+ │   ├── service/                 # Domain Service (lógica de negocio sin estado)
+ │   ├── event/                   # Domain Event (sucesos significativos del negocio)
+ │   ├── exception/               # Excepción específica del dominio
+ │   └── port/                    # Contratos (interfaces) definidos por el dominio
+ │       ├── inbound/             # Qué operaciones expone el dominio (Use Case)
+ │       └── outbound/            # Dependencias externas que necesita el dominio
+ │           ├── repository/      # Contrato de acceso a persistencia
+ │           ├── gateway/         # Contrato hacia API externa / sistema remoto
+ │           ├── event/           # Contrato para publicar/suscribirse a eventos
+ │           └── file/            # Contrato para manejo de archivo (export, storage)
+ │
+ ├── application/                 # Orquestación de caso de uso
+ │   ├── usecase/                 # Implementación de los inbound port (caso de uso)
+ │   ├── dto/                     # Objetos de transporte de datos
+ │   │   ├── request/             # DTO de entrada
+ │   │   └── response/            # DTO de salida
+ │   └── handler/                 # Application Event Handler (reacciona a Domain Event)
+ │
+ └── infrastructure/              # Detalle técnico y frameworks
+     ├── controller/              # Driving adapter (ej: REST, CLI, GraphQL)
+     ├── adapter/                 # Implementación de los outbound port
+     │   ├── repository/          # Implementación concreta de persistencia
+     │   ├── gateway/             # HTTP/gRPC client para servicio externo
+     │   ├── event/               # Implementación de integración por evento
+     │   │   ├── publisher/       # Publicación de evento (Kafka, Rabbit, etc.)
+     │   │   └── subscriber/      # Subscripción a evento externo
+     │   └── file/                # Manejo de archivo
+     │       ├── export/          # Exportación de datos (CSV, PDF, etc.)
+     │       └── storage/         # Guardado y recuperación (S3, FileSystem, etc.)
+     ├── persistence/             # Capa de mapeo a BD
+     │   ├── model/               # Documento/Entity del ORM
+     │   └── mapper/              # Conversión infra ↔ domain model
+     ├── event/                   # Configuración e integración de bus de evento
+     └── config/                  # Configuración técnica (Spring, CDI, etc.)
